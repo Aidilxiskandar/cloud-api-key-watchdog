@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.0] - unreleased
+## [1.2.0] - 2026-12-23
 
 ### Security
 - The extension no longer sends secret values to the dashboard: `detected_key` and every finding's `matchedText` are replaced by a redacted fingerprint (`AKIA…[20 chars, sha256:1a5d44a2]`) before anything leaves the editor.
