@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.1] - 2026-12-23
+
+### Fixed
+- AWS secret access keys written in quotes (`aws_secret_access_key = "..."`) are now detected. Before, they were missed.
+- Slack tokens are reported as "Slack Token" instead of "Generic API Key".
+- Placeholder values such as `YOUR_API_KEY_HERE`, `<your-key>` or `xxxx...` are no longer flagged as leaks. Real-looking keys are still caught (new tests).
+- The extension and the dashboard's browser scanner now use the same detection rules.
+
+### Changed
+- Development: ESLint and the extension test suite run again, and CI now checks every change.
+
 ## [1.2.0] - 2026-12-23
 
 ### Security

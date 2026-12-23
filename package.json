@@ -2,7 +2,7 @@
   "name": "cloud-api-key-watchdog",
   "displayName": "Cloud API Key Watchdog",
   "description": "Prevents accidental exposure of API keys by blocking saves when secrets are detected",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publisher": "AidilxIskandar",
   "repository": {
     "type": "git",

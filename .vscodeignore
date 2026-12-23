@@ -15,3 +15,7 @@ trufflehog.exe
 test-secrets.js
 bandit-report.json
 .claude/**
+.vscode-test/**
+.archify/**
+.github/**
+dashboard-server/**
