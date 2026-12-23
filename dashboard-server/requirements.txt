@@ -4,4 +4,4 @@ pandas==3.0.1
 plotly==5.17.0
 requests==2.33.1
 werkzeug==3.1.8
-gunicorn==21.2.0
+gunicorn==22.0.0
