@@ -1,0 +1,151 @@
+{
+  "all": {
+    "by_method": {
+      "AWS Access Key": 2,
+      "Custom Method": 1,
+      "GitHub Token": 1,
+      "Google API Key": 1,
+      "High Entropy": 2,
+      "High Entropy Detection": 1,
+      "Regex (Stripe Key)": 1,
+      "Slack Token": 1,
+      "Unknown": 2
+    },
+    "by_status": {
+      "BLOCKED": 6,
+      "BYPASSED": 2
+    },
+    "daily_counts": {
+      "2026-12-20": 1,
+      "2026-12-21": 2,
+      "2026-12-22": 1
+    },
+    "recent": [
+      {
+        "filename": "src/app.js",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-22 08:00:00"
+      },
+      {
+        "filename": "config.py",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-21 14:15:16"
+      },
+      {
+        "filename": "src/app.js",
+        "status": "BYPASSED",
+        "timestamp": "2026-12-21 09:30:00"
+      },
+      {
+        "filename": "a.env",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-20 10:00:00"
+      },
+      {
+        "filename": "a.env",
+        "status": "BLOCKED",
+        "timestamp": ""
+      },
+      {
+        "filename": "b.ts",
+        "status": "BLOCKED",
+        "timestamp": ""
+      },
+      {
+        "filename": "c.go",
+        "status": "BYPASSED",
+        "timestamp": ""
+      },
+      {
+        "filename": "d.yaml",
+        "status": "BLOCKED",
+        "timestamp": ""
+      }
+    ],
+    "total": 8,
+    "unique_files": 6
+  },
+  "machine-one": {
+    "by_method": {
+      "AWS Access Key": 2,
+      "Custom Method": 1,
+      "GitHub Token": 1,
+      "High Entropy": 1,
+      "High Entropy Detection": 1,
+      "Slack Token": 1,
+      "Unknown": 1
+    },
+    "by_status": {
+      "BLOCKED": 3,
+      "BYPASSED": 1
+    },
+    "daily_counts": {
+      "2026-12-20": 1,
+      "2026-12-21": 1,
+      "2026-12-22": 1
+    },
+    "recent": [
+      {
+        "filename": "src/app.js",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-22 08:00:00"
+      },
+      {
+        "filename": "src/app.js",
+        "status": "BYPASSED",
+        "timestamp": "2026-12-21 09:30:00"
+      },
+      {
+        "filename": "a.env",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-20 10:00:00"
+      },
+      {
+        "filename": "b.ts",
+        "status": "BLOCKED",
+        "timestamp": ""
+      }
+    ],
+    "total": 4,
+    "unique_files": 3
+  },
+  "machine-two": {
+    "by_method": {
+      "Google API Key": 1,
+      "High Entropy": 1,
+      "Regex (Stripe Key)": 1,
+      "Unknown": 1
+    },
+    "by_status": {
+      "BLOCKED": 3,
+      "BYPASSED": 1
+    },
+    "daily_counts": {
+      "2026-12-21": 1
+    },
+    "recent": [
+      {
+        "filename": "config.py",
+        "status": "BLOCKED",
+        "timestamp": "2026-12-21 14:15:16"
+      },
+      {
+        "filename": "a.env",
+        "status": "BLOCKED",
+        "timestamp": ""
+      },
+      {
+        "filename": "c.go",
+        "status": "BYPASSED",
+        "timestamp": ""
+      },
+      {
+        "filename": "d.yaml",
+        "status": "BLOCKED",
+        "timestamp": ""
+      }
+    ],
+    "total": 4,
+    "unique_files": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "cloud-api-key-watchdog-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloud API Key Watchdog dashboard on Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run && node --test test/detector.test.mjs test/zip.test.mjs test/app-*.test.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply watchdog --local",
+    "deploy": "wrangler deploy",
+    "test:worker": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

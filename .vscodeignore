@@ -9,7 +9,7 @@ webpack.config.js
 eslint.config.mjs
 vsc-extension-quickstart.md
 **/*.vsix
-dashboard-server/**
+dashboard/**
 docs/**
 trufflehog.exe
 test-secrets.js

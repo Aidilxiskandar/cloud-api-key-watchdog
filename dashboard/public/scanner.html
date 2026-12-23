@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Scanner · Cloud API Key Watchdog</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app-scanner.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/favicon.svg" alt="" width="46" height="46">
+      <span>API Key Watchdog<small>Secret detection dashboard</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill-link" href="/">Dashboard</a>
+      <a class="pill-link" href="/scanner" aria-current="page">Scanner</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div>
+        <span class="eyebrow">Blue team · detect</span>
+        <h1>Scanner</h1>
+        <p class="lead">Look for API keys, tokens and high-entropy strings in a public GitHub repository or in your own files.
+          Everything runs in this browser tab: nothing you scan is sent to the dashboard server.</p>
+      </div>
+    </section>
+
+    <section class="sources">
+      <form class="card source-card" id="github-form" novalidate aria-labelledby="gh-title">
+        <h2 class="card-title" id="gh-title">Scan a GitHub repository</h2>
+        <label for="gh-url">Public repository URL</label>
+        <input id="gh-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="https://github.com/owner/repo" required aria-describedby="gh-hint">
+        <p class="hint" id="gh-hint">Public repositories only. Up to 150 files, likely secret files first.
+          GitHub allows 60 unauthenticated API requests per hour from your IP address.</p>
+        <button type="submit" class="btn primary" id="gh-submit">Scan repository</button>
+      </form>
+
+      <form class="card source-card" id="upload-form" novalidate aria-labelledby="up-title">
+        <h2 class="card-title" id="up-title">Scan files or a .zip</h2>
+        <div class="drop" id="drop-zone">
+          <p><strong>Drop files or a .zip here</strong></p>
+          <p class="hint">or choose them below. Up to 1 MB per file, 50 MB in total.</p>
+          <label for="file-input" class="btn">Choose files</label>
+          <input id="file-input" class="visually-hidden" type="file" multiple>
+          <p class="hint" id="file-summary" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="btn primary" id="upload-submit">Scan files</button>
+      </form>
+    </section>
+
+    <section class="card progress-card" id="progress-card" hidden aria-labelledby="progress-label">
+      <p id="progress-label" class="progress-label">Starting…</p>
+      <progress id="progress" max="1" value="0"></progress>
+    </section>
+
+    <p class="message" id="message" role="alert" hidden></p>
+    <ul class="notes" id="notes" hidden></ul>
+
+    <section id="results" hidden aria-labelledby="results-title">
+      <h2 id="results-title">Results <small id="results-source"></small></h2>
+      <div class="stats" id="summary"></div>
+
+      <div class="card filters">
+        <div class="filter">
+          <label for="f-sev">Severity</label>
+          <select id="f-sev">
+            <option value="">All severities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Entropy">Entropy</option>
+          </select>
+        </div>
+        <div class="filter">
+          <label for="f-method">Method</label>
+          <select id="f-method"><option value="">All methods</option></select>
+        </div>
+        <div class="filter">
+          <label for="f-entropy">Min entropy (High Entropy only): <output id="f-entropy-val" for="f-entropy">4.5</output></label>
+          <input id="f-entropy" type="range" min="4.5" max="6" step="0.1" value="4.5">
+        </div>
+        <div class="filter">
+          <label for="f-text">File contains</label>
+          <input id="f-text" type="search" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="card reveal-card">
+        <div class="reveal-row">
+          <input id="reveal" type="checkbox">
+          <label for="reveal">Reveal values</label>
+        </div>
+        <p class="hint" id="reveal-note">Values are redacted. Turning this on shows the matched text on this screen only; it is never sent anywhere and is not in the report.</p>
+        <button type="button" class="btn" id="download-btn">Download report (JSON)</button>
+      </div>
+
+      <div class="card table-card">
+        <p class="muted" id="result-count" aria-live="polite"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Findings">
+          <table>
+            <thead>
+              <tr><th scope="col">Location</th><th scope="col">Method</th><th scope="col">Severity</th><th scope="col">Entropy</th><th scope="col">Value</th></tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Secrets are never stored: the dashboard keeps only redacted fingerprints. Scans run in your browser.</p>
+  </footer>
+</body>
+</html>

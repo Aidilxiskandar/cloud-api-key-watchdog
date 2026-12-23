@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloud-api-key-watchdog",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+
+  // Static pages from ./public. Only /api/* runs the Worker first; every other
+  // path is served straight from static assets (headers come from public/_headers).
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    // "/scanner" serves scanner.html, "/" serves index.html.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "watchdog",
+      // Created with `npx wrangler d1 create watchdog`. Self-hosting? Create your
+      // own and paste its database_id here (an ID is not a secret).
+      "database_id": "4a953603-889d-4d10-aa77-41e6639c14fe",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+
+  // Secret (not stored in this file):
+  //   WATCHDOG_API_KEY  production: `npx wrangler secret put WATCHDOG_API_KEY`
+  //                     local dev:  copy .dev.vars.example to .dev.vars
+}

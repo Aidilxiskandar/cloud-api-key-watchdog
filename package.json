@@ -2,7 +2,7 @@
   "name": "cloud-api-key-watchdog",
   "displayName": "Cloud API Key Watchdog",
   "description": "Prevents accidental exposure of API keys by blocking saves when secrets are detected",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "publisher": "AidilxIskandar",
   "repository": {
     "type": "git",
@@ -54,13 +54,13 @@
         },
         "apiKeyWatchdog.dashboardUrl": {
           "type": "string",
-          "default": "https://cloud-api-key-watchdog-production.up.railway.app",
-          "description": "URL of the monitoring dashboard server"
+          "default": "",
+          "description": "URL of your own dashboard (the Cloudflare Worker you deploy from dashboard/). Empty = detections stay local and nothing is sent."
         },
         "apiKeyWatchdog.dashboardApiKey": {
           "type": "string",
           "default": "",
-          "description": "API key for the dashboard server (set WATCHDOG_API_KEY on Railway, paste the same value here)"
+          "description": "API key for your dashboard (the WATCHDOG_API_KEY secret set with wrangler secret put). Secret values are never sent: only redacted fingerprints."
         }
       }
     },
@@ -94,7 +94,7 @@
     "test": "vscode-test"
   },
   "dependencies": {
-    "axios": "^1.13.6"
+    "axios": "^1.23.0"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
@@ -106,10 +106,13 @@
     "@vscode/test-electron": "^2.5.2",
     "eslint": "^8.57.1",
     "mocha": "^11.3.0",
-    "serialize-javascript": "^7.0.4",
+    "serialize-javascript": "^7.1.6",
     "ts-loader": "^9.5.4",
     "typescript": "^5.9.3",
     "webpack": "^5.105.4",
     "webpack-cli": "^5.1.4"
+  },
+  "overrides": {
+    "serialize-javascript": "$serialize-javascript"
   }
 }

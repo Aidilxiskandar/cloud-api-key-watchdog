@@ -1,0 +1,33 @@
+[
+  { "filename": "a.env", "status": "BLOCKED", "machine_id": "machine-one", "timestamp": "2026-12-20 10:00:00",
+    "detection_method": "Multiple Methods", "detected_key": "Multiple", "entropy_score": 4.8,
+    "findings": [
+      { "line": 1, "column": 5, "matchedText": "placeholder-value-one", "detectionMethod": "Regex (AWS Access Key)" },
+      { "line": 2, "column": 7, "matchedText": "placeholder-value-two", "detectionMethod": "High Entropy Detection", "entropyScore": 4.9 }
+    ] },
+  { "filename": "src/app.js", "status": "BYPASSED", "machine_id": "machine-one", "timestamp": "2026-12-21 09:30:00",
+    "detection_method": "Regex (GitHub Token)", "detected_key": "placeholder-value-three", "entropy_score": 0,
+    "findings": [
+      { "line": 3, "column": 1, "matchedText": "placeholder-value-three", "detectionMethod": "Regex (GitHub Token)" },
+      { "line": 9, "column": 2, "matchedText": "placeholder-value-four", "detectionMethod": "Regex (AWS Access Key)" }
+    ] },
+  { "filename": "config.py", "status": "BLOCKED", "machine_id": "machine-two", "timestamp": "2026-12-21 14:15:16",
+    "detection_method": "Regex (Stripe Key)", "detected_key": "placeholder-value-five", "entropy_score": 0 },
+  { "filename": "a.env", "status": "BLOCKED", "machine_id": "machine-two", "timestamp": "not-a-date",
+    "detection_method": "Entropy (Shannon)", "detected_key": "placeholder-value-six", "entropy_score": 5.1,
+    "findings": [ { "line": 4, "column": 3, "matchedText": "placeholder-value-six", "detectionMethod": "Entropy (Shannon)" } ] },
+  { "filename": "b.ts", "status": "BLOCKED", "machine_id": "machine-one", "timestamp": "",
+    "detection_method": "High Entropy Detection", "detected_key": "placeholder-value-seven", "entropy_score": 4.7,
+    "findings": [] },
+  { "filename": "c.go", "status": "BYPASSED", "machine_id": "machine-two" },
+  { "filename": "src/app.js", "status": "BLOCKED", "machine_id": "machine-one", "timestamp": "2026-12-22 08:00:00",
+    "detection_method": "Regex (Slack Token)", "detected_key": "Multiple", "entropy_score": 0,
+    "findings": [
+      { "line": 1, "column": 1, "matchedText": "placeholder-value-eight", "detectionMethod": "Regex (Slack Token)" },
+      { "line": 2, "column": 1, "matchedText": "placeholder-value-nine", "detectionMethod": "Custom Method" },
+      { "line": 3, "column": 1, "matchedText": "placeholder-value-ten" }
+    ] },
+  { "filename": "d.yaml", "status": "BLOCKED", "machine_id": "machine-two", "timestamp": "2026-13-45 00:00:00",
+    "detection_method": "Regex (Google API Key)", "detected_key": "placeholder-value-eleven", "entropy_score": 0,
+    "findings": [ { "line": 6, "column": 9, "matchedText": "placeholder-value-eleven", "detectionMethod": "Regex (Google API Key)" } ] }
+]
