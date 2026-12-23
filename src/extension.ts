@@ -37,7 +37,7 @@ interface LogPayload {
 // ==================== Detection Patterns ====================
 const SECRET_PATTERNS = [
     { name: 'AWS Access Key', pattern: /(?:AKIA|ASIA|ABIA)[A-Z0-9]{16}/g },
-    { name: 'AWS Secret Key', pattern: /aws(?:_)?secret(?:_)?access(?:_)?key[\s]*[:=][\s]*[A-Za-z0-9\/\+]{40}/gi },
+    { name: 'AWS Secret Key', pattern: /aws(?:_)?secret(?:_)?access(?:_)?key[\s]*[:=][\s]*['"]?[A-Za-z0-9\/\+]{40}/gi },
     { name: 'Google API Key', pattern: /AIza[0-9A-Za-z\-_]{35}/g },
     { name: 'Google OAuth Client ID', pattern: /[0-9]+-[0-9A-Za-z_]{32}\.apps\.googleusercontent\.com/g },
     { name: 'GitHub Token', pattern: /gh[pousr]_[A-Za-z0-9_]{36,251}/g },
@@ -71,7 +71,7 @@ function detectWithRegexDetailed(content: string): Finding[] {
         let match: RegExpExecArray | null;
         while ((match = pattern.pattern.exec(content)) !== null) {
             const matchedText = match[0];
-            if (isFalsePositive(matchedText)) continue;
+            if (isFalsePositive(matchedText)) { continue; }
             const { line, column } = getLineAndColumn(content, match.index);
             findings.push({
                 line,
@@ -82,7 +82,19 @@ function detectWithRegexDetailed(content: string): Finding[] {
             });
         }
     }
-    return findings;
+    return findings.filter((f, idx, all) => !isCoveredGeneric(f, idx, all));
+}
+
+// A Generic API Key match that contains a provider-specific match on the same
+// line (e.g. `slack_token = "xoxb-..."`) is reported as the specific provider.
+function isCoveredGeneric(f: Finding, idx: number, all: Finding[]): boolean {
+    if (!f.detectionMethod.includes('Generic API Key')) { return false; }
+    return all.some((g, gIdx) =>
+        gIdx !== idx &&
+        g.line === f.line &&
+        !g.detectionMethod.includes('Generic API Key') &&
+        f.matchedText.includes(g.matchedText)
+    );
 }
 
 // ==================== Entropy Detection ====================
@@ -90,7 +102,7 @@ function detectWithEntropyDetailed(content: string, threshold: number): Finding[
     const findings: Finding[] = [];
     const stringLiterals = extractStringLiteralsWithPositions(content);
     for (const lit of stringLiterals) {
-        if (lit.text.length < 8 || isCommonString(lit.text)) continue;
+        if (lit.text.length < 8 || isCommonString(lit.text)) { continue; }
         const entropy = calculateShannonEntropy(lit.text);
         if (entropy > threshold) {
             findings.push({
@@ -136,18 +148,9 @@ async function detectSecretsDetailed(content: string): Promise<DetectionResult> 
             g.line === f.line && g.column === f.column && g.matchedText === f.matchedText
         )) { return false; }
 
-        // 2. Drop a Generic API Key finding when a more specific pattern on the
-        //    same line already captured the actual key value that is contained
-        //    inside this Generic match (e.g. `apiKey = "AIza..."` vs `AIza...`).
-        if (f.detectionMethod.includes('Generic API Key')) {
-            const coveredBySpecific = self.some((g, gIdx) =>
-                gIdx !== idx &&
-                g.line === f.line &&
-                !g.detectionMethod.includes('Generic API Key') &&
-                f.matchedText.includes(g.matchedText)
-            );
-            if (coveredBySpecific) { return false; }
-        }
+        // 2. Drop a Generic API Key finding when a more specific finding on the
+        //    same line already captured the key value inside it.
+        if (isCoveredGeneric(f, idx, self)) { return false; }
 
         return true;
     });
@@ -178,13 +181,13 @@ async function detectSecrets(content: string): Promise<DetectionResult> {
 
 function detectWithRegex(content: string): { found: boolean; method: string; matchedKey: string } {
     const findings = detectWithRegexDetailed(content);
-    if (findings.length === 0) return { found: false, method: '', matchedKey: '' };
+    if (findings.length === 0) { return { found: false, method: '', matchedKey: '' }; }
     return { found: true, method: findings[0].detectionMethod, matchedKey: findings[0].matchedText };
 }
 
 function detectWithEntropy(content: string, threshold: number): { threatDetected: boolean; method: string; matchedKey: string; score: number } {
     const findings = detectWithEntropyDetailed(content, threshold);
-    if (findings.length === 0) return { threatDetected: false, method: '', matchedKey: '', score: 0 };
+    if (findings.length === 0) { return { threatDetected: false, method: '', matchedKey: '', score: 0 }; }
     return { threatDetected: true, method: 'High Entropy Detection', matchedKey: findings[0].matchedText, score: findings[0].entropyScore || 0 };
 }
 
@@ -193,12 +196,24 @@ function extractStringLiterals(content: string): string[] {
 }
 
 // ==================== Helper functions ====================
+// Keep in sync with FALSE_POSITIVES / PLACEHOLDER_VALUES in dashboard/public/js/detector.js.
+const FALSE_POSITIVES = [
+    /^EXAMPLE_/i, /^SAMPLE_/i, /^TEST_/i, /^MOCK_/i, /^FAKE_/i,
+    /your[^\n]ap[i\u0130\u0131][^\n]key/iu, /<YOUR_/, /placeholder/i,
+    /^\*+$/, /^x+$/i,
+];
+// Checked against the assigned value only (`name = "<value>"` -> `<value>`).
+const PLACEHOLDER_VALUES = [/^your[_-].*[_-]here$/i, /^<[^<>]+>$/, /^x+$/i, /^\*+$/];
+
+function assignedValue(matchedText: string): string {
+    const assignment = /[:=]\s*['"`]?(.*?)['"`]?$/u.exec(matchedText);
+    return assignment ? assignment[1] : matchedText;
+}
+
 function isFalsePositive(matchedKey: string): boolean {
-    const falsePositives = [
-        /^EXAMPLE_/i, /^SAMPLE_/i, /^TEST_/i, /^MOCK_/i, /^FAKE_/i,
-        /your-api-key/i, /<YOUR_/i
-    ];
-    return falsePositives.some(pattern => pattern.test(matchedKey));
+    if (FALSE_POSITIVES.some(pattern => pattern.test(matchedKey))) { return true; }
+    const value = assignedValue(matchedKey);
+    return PLACEHOLDER_VALUES.some(pattern => pattern.test(value));
 }
 
 function isCommonString(str: string): boolean {

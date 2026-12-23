@@ -320,7 +320,8 @@ suite('Cloud API Key Watchdog Test Suite', () => {
 
 			assert.strictEqual(config.get<boolean>('enableEntropyDetection'), true);
 			assert.strictEqual(config.get<number>('entropyThreshold'), 4.5);
-			assert.strictEqual(config.get<string>('dashboardUrl'), 'http://127.0.0.1:5000');
+			// Empty by default: detections stay local until the user sets their own dashboard.
+			assert.strictEqual(config.get<string>('dashboardUrl'), '');
 		});
 	});
 
@@ -354,4 +355,4 @@ suite('Cloud API Key Watchdog Test Suite', () => {
 			assert.ok(duration < 100, `Calculation took ${duration}ms, should be <100ms`);
 		});
 	});
-})
+});

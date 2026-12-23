@@ -8,6 +8,11 @@ Usage (any Python 3.12+; app.py's third-party imports are NOT needed):
 
 Only the detector definitions are extracted from app.py (via ast), so Flask etc. are not
 imported and app.py is never modified. All secrets in the corpus are FAKE.
+
+NOTE: detector.js now deliberately differs from app.py (quoted AWS secret values are
+detected; placeholder values such as xxx... are ignored; see the header of
+public/js/detector.js). After regenerating, remove the two placeholder findings
+(dot.env line 12, false_positives.js line 5) from expected.json again.
 """
 import ast
 import json

@@ -1,0 +1,46 @@
+name: Live site check
+
+# Checks the deployed dashboard every 6 hours (and on demand): pages answer,
+# the API is healthy, data routes still REFUSE requests without a key (fail
+# closed), and the security headers are sent. GitHub emails the repo owner when
+# a scheduled run fails. No API key is used or needed here. Note: GitHub pauses
+# scheduled workflows after 60 days without repository activity; re-enable it
+# from the Actions tab if that happens.
+on:
+  schedule:
+    - cron: '29 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://cloud-api-key-watchdog.sme-compliance-toolkit.workers.dev
+    steps:
+      - name: Pages and API answer as expected
+        run: |
+          fail=0
+          check() {
+            code=$(curl -s -o /dev/null -m 20 --retry 2 -w '%{http_code}' "$SITE$1")
+            echo "$code $1 (want $2)"
+            if [ "$code" != "$2" ]; then echo "::error::$1 returned $code, expected $2"; fail=1; fi
+          }
+          check / 200
+          check /scanner 200
+          check /api/health 200
+          # Without X-API-Key these must be refused (401). 200 would mean the data is open; 503 means the key secret is missing.
+          check /api/stats 401
+          check /api/detections 401
+          exit $fail
+      - name: Security headers are sent
+        run: |
+          headers=$(curl -sI -m 20 --retry 2 "$SITE/")
+          fail=0
+          for h in "content-security-policy:" "strict-transport-security: max-age=" "x-frame-options: DENY" "x-content-type-options: nosniff" "referrer-policy: no-referrer"; do
+            if printf '%s' "$headers" | grep -qiF "$h"; then echo "ok: $h"; else echo "::error::missing header: $h"; fail=1; fi
+          done
+          exit $fail

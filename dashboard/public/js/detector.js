@@ -17,7 +17,11 @@
 //   output is identical even for astral characters (emoji). JS string indexes are UTF-16.
 // - `round(x, 2)` is reproduced with round-half-even on the exact binary value, and the
 //   entropy sum uses the same compensated summation as CPython >= 3.12 `sum()`.
-// - The ONE deliberate difference: the template-placeholder check uses the ReDoS-safe
+// - Deliberate differences from the retired Python reference (fixed in both this file
+//   and src/extension.ts): the AWS Secret Key pattern accepts a quoted value
+//   (`= "wJal..."`), and placeholder values (YOUR_..._HERE, <...>, xxx..., ***...) after
+//   `=` or `:` are false positives. expected.json was updated by hand for these.
+// - Another deliberate difference: the template-placeholder check uses the ReDoS-safe
 //   `\{[A-Za-z_][^{}]*\}` instead of Python's `\{[A-Za-z_][^}]*\}`. They differ only for
 //   strings like `{a{}` where an opening brace sits inside the placeholder.
 
@@ -43,7 +47,7 @@ const re = (source, flags = 'u') => new RegExp(source, flags);
 
 export const SECRET_PATTERNS = Object.freeze([
   ['AWS Access Key', re('(?:AKIA|ASIA|ABIA)[A-Z0-9]{16}')],
-  ['AWS Secret Key', re(`aws(?:_)?secret(?:_)?access(?:_)?key[${PY_WHITESPACE}]*[:=][${PY_WHITESPACE}]*[A-Za-z0-9\\/\\+]{40}`, 'iu')],
+  ['AWS Secret Key', re(`aws(?:_)?secret(?:_)?access(?:_)?key[${PY_WHITESPACE}]*[:=][${PY_WHITESPACE}]*['"]?[A-Za-z0-9\\/\\+]{40}`, 'iu')],
   ['Google API Key', re('AIza[0-9A-Za-z\\-_]{35}')],
   ['Google OAuth Client', re('[0-9]+-[0-9A-Za-z_]{32}\\.apps\\.googleusercontent\\.com')],
   ['GitHub Token', re('gh[pousr]_[A-Za-z0-9_]{36,251}')],
@@ -203,7 +207,20 @@ function splitLines(content) {
   return endsWithBreak ? lines.slice(0, -1) : lines;
 }
 
-const isFalsePositive = (text) => FALSE_POSITIVES.some((fp) => fp.test(text));
+// Checked against the assigned value only (`name = "<value>"` -> `<value>`).
+// Keep FALSE_POSITIVES and PLACEHOLDER_VALUES in sync with isFalsePositive in src/extension.ts.
+const PLACEHOLDER_VALUES = Object.freeze([
+  re('^your[_-].*[_-]here$', 'iu'), re('^<[^<>]+>$'), re('^x+$', 'iu'), re('^\\*+$'),
+]);
+const ASSIGNED_VALUE = /[:=]\s*['"`]?(.*?)['"`]?$/u;
+
+function assignedValue(text) {
+  const assignment = ASSIGNED_VALUE.exec(text);
+  return assignment ? assignment[1] : text;
+}
+
+const isFalsePositive = (text) => FALSE_POSITIVES.some((fp) => fp.test(text))
+  || PLACEHOLDER_VALUES.some((fp) => fp.test(assignedValue(text)));
 
 function makeFinding(file, line, col, method, text, entropyScore) {
   return {

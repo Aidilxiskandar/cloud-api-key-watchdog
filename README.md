@@ -1,5 +1,7 @@
 # Cloud API Key Watchdog 🔒
 
+[![CI](https://github.com/Aidilxiskandar/cloud-api-key-watchdog/actions/workflows/ci.yml/badge.svg)](https://github.com/Aidilxiskandar/cloud-api-key-watchdog/actions/workflows/ci.yml)
+
 > Real-time secret detection that **blocks saves** when exposed API keys are found — keeping your credentials off disk and out of version control.
 
 ---

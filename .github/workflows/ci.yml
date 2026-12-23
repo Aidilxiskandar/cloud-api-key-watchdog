@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Compile extension (webpack)
+        run: npm run compile
+
+      - name: Compile tests (tsc)
+        run: npm run compile-tests
+
+      - name: Redaction tests (secrets never leave the editor in clear text)
+        # Pure unit tests, no VS Code needed: a fake key must never appear unredacted.
+        run: npx mocha --ui tdd out/test/redact.test.js
+
+      - name: Extension tests (VS Code, headless)
+        # VS Code needs a display on Linux; xvfb-run provides a virtual one.
+        run: xvfb-run -a npm test
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test (vitest Worker + node:test browser code)
+        run: npm test

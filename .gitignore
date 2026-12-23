@@ -15,7 +15,6 @@ bandit-report.json
 
 # VS Code test runner
 .vscode-test/
-.vscode-test.mjs
 
 # Claude memory
 .claude/

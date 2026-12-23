@@ -173,3 +173,39 @@ describe('redact', () => {
     await assert.rejects(redact(42), TypeError);
   });
 });
+
+// Same cases as src/test/extension.test.ts + src/test/false-positive.test.ts, so the
+// browser scanner and the VS Code extension behave identically. All keys are FAKE;
+// the Slack/Stripe prefixes are split so push protection does not flag them.
+describe('fixes shared with the VS Code extension', () => {
+  const methods = (content) => scanText(content, 'case.js')
+    .filter((f) => f.method !== 'High Entropy')
+    .map((f) => f.method);
+
+  test('AWS Secret Key accepts a quoted value', () => {
+    assert.deepEqual(methods('aws_secret_access_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"'), ['AWS Secret Key']);
+    assert.deepEqual(methods("aws_secret_access_key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYFAKEKEY0001'"), ['AWS Secret Key']);
+  });
+
+  test('Slack token in a token assignment is reported as Slack Token, not Generic', () => {
+    assert.deepEqual(methods(`slack_token = "${'xox'}b-123456789012-123456789012-abcdefghijklmnopqrstuvwx"`), ['Slack Token']);
+  });
+
+  for (const content of [
+    'const apiKey = "YOUR_API_KEY_HERE";',
+    'token = "YOUR_SLACK_TOKEN_HERE"',
+    'secret = "xxxxxxxxxxxxxxxxxxxxxxxx"',
+    'password = "XXXXXXXXXXXXXXXXXXXXXXXXXXXX"',
+    'api_key = "your-api-key-goes-here"',
+  ]) {
+    test(`ignores placeholder: ${content}`, () => assert.deepEqual(methods(content), []));
+  }
+
+  for (const [method, content] of [
+    ['AWS Access Key', 'aws_key = "AKIAIOSFODNN7ABCDEFG"'],
+    ['Stripe Key', `stripe = "${'sk_'}live_12345678901234567890123456789012"`],
+    ['Slack Token', `slack = "${'xox'}b-123456789012-123456789012-abcdefghijklmnopqrstuvwx"`],
+  ]) {
+    test(`still flags a real-looking ${method}`, () => assert.deepEqual(methods(content), [method]));
+  }
+});
