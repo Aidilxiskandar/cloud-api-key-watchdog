@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Dashboard · Cloud API Key Watchdog</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app-dashboard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/favicon.svg" alt="" width="46" height="46">
+      <span>API Key Watchdog<small>Secret detection dashboard</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill-link" href="/" aria-current="page">Dashboard</a>
+      <a class="pill-link" href="/scanner">Scanner</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div>
+        <span class="eyebrow">Blue team · detect</span>
+        <h1>Detections</h1>
+        <p class="lead">Secrets your VS Code extension caught before they were saved.
+          <span id="scope-note"></span></p>
+      </div>
+      <div class="head-actions">
+        <span class="health" id="health" data-state="unknown" role="status">Checking server…</span>
+        <button type="button" class="btn" id="refresh-btn">Refresh</button>
+        <button type="button" class="btn" id="forget-key-btn" hidden>Forget key</button>
+      </div>
+    </section>
+
+    <p class="message" id="message" role="alert" hidden></p>
+
+    <section class="card key-card" id="key-card" hidden aria-labelledby="key-title">
+      <h2 id="key-title">Enter the dashboard API key</h2>
+      <p>The key is kept in this browser tab only (sessionStorage) and is sent as a request header. It is forgotten when you close the tab.</p>
+      <form id="key-form" class="key-form" novalidate>
+        <label for="key-input">Dashboard API key</label>
+        <div class="key-row">
+          <input id="key-input" name="key" type="password" autocomplete="off" spellcheck="false" required aria-describedby="key-error">
+          <button type="submit" class="btn primary">Unlock</button>
+        </div>
+        <p class="field-error" id="key-error" hidden></p>
+      </form>
+    </section>
+
+    <div id="data" hidden>
+      <section class="stats" id="stats" aria-label="Summary"></section>
+
+      <section class="charts">
+        <div class="card chart-card">
+          <h2 class="card-title">Findings by method</h2>
+          <div class="chart" id="chart-method"></div>
+        </div>
+        <div class="card chart-card">
+          <h2 class="card-title">Detections per day <small>(last 14 days)</small></h2>
+          <div class="chart" id="chart-daily"></div>
+        </div>
+        <div class="card chart-card">
+          <h2 class="card-title">Blocked vs allowed</h2>
+          <div class="chart" id="chart-status"></div>
+        </div>
+      </section>
+
+      <section class="card table-card" aria-labelledby="recent-title">
+        <div class="table-head">
+          <h2 class="card-title" id="recent-title">Recent detections</h2>
+          <p class="muted" id="table-note"></p>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="recent-title">
+          <table>
+            <thead>
+              <tr><th scope="col">File</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Key (redacted)</th></tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card danger-card" aria-labelledby="clear-title">
+        <h2 class="card-title" id="clear-title">Clear detections</h2>
+        <p id="clear-scope"></p>
+        <button type="button" class="btn danger" id="clear-btn">Clear detections…</button>
+        <div class="confirm" id="clear-confirm" hidden>
+          <p><strong>This cannot be undone.</strong> <span id="clear-confirm-text"></span></p>
+          <div class="confirm-actions">
+            <button type="button" class="btn danger" id="clear-yes">Yes, clear them</button>
+            <button type="button" class="btn" id="clear-no">Cancel</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>Secrets are never stored: the dashboard keeps only redacted fingerprints. Scans run in your browser.</p>
+  </footer>
+</body>
+</html>

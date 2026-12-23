@@ -1,0 +1,16 @@
+ſecret = 'ABCDEFGHIJKLMNOPQRSTUV'
+apı_key = 'ABCDEFGHIJKLMNOPQRSTUV'
+APİ_KEY: ABCDEFGHIJKLMNOPſQRSTUV
+api_Key = 'ABCDEFGHIJKLMNOPQRSTUV'
+your-apı-key = 'fake'
+x = 'éREDq8Zr4mXl9Kp2Wv7Tn3BcHdJ'
+y = 'é-REDq8Zr4mXl9Kp2Wv7Tn3BcHdJ'
+z = 'q8Zr4mXl9Kp2Wv7Tn3BcHdJ_UNDERLıNE'
+w = 'q8Zr4mXl 9Kp2Wv7Tn3BcHdJ'
+sup = '¹²³⁴⁵⁶⁷⁸'
+circ = '①②③④⑤⑥⑦⑧'
+greek = 'αβγδεζηθ'
+mixed = 'éèêëñçq8Zr4mXl9Kp2Wv7Tn3'
+bom = '﻿q8Zr4mXl9Kp2Wv7Tn3BcHdJ'
+password = 'Zq8fK2mN9xLp4RtV7wYb'
+password =  Zq8fK2mN9xLp4RtV7wYb

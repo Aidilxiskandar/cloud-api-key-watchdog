@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import axios from 'axios';
+import { redactSecret } from './redact';
 
 // Shared output channel — visible in the OUTPUT panel (next to TERMINAL).
 // Assigned in activate() which always runs before any logToDashboard call.
@@ -211,7 +212,8 @@ function isCommonString(str: string): boolean {
     if (/\s/.test(str)) { return true; }
 
     // Python / JS template placeholders: {variable}, {obj.attr}, {val:^70}
-    if (/\{[A-Za-z_][^}]*\}/.test(str)) { return true; }
+    // [^{}] (not [^}]) so an unclosed '{' run cannot cause quadratic backtracking (ReDoS)
+    if (/\{[A-Za-z_][^{}]*\}/.test(str)) { return true; }
 
     // strftime / date format codes: %Y, %m, %d, %H, %M, %S …
     if (/%[YymdHMSfBbAaIpjZz]/.test(str)) { return true; }
@@ -259,20 +261,30 @@ function shouldSkipFile(filePath: string): boolean {
 // ==================== Dashboard logging ====================
 async function logToDashboard(payload: LogPayload): Promise<void> {
     const config = vscode.workspace.getConfiguration('apiKeyWatchdog');
-    const dashboardUrl = config.get<string>('dashboardUrl', 'http://127.0.0.1:5000');
+    const dashboardUrl = config.get<string>('dashboardUrl', '').trim().replace(/\/+$/, '');
     const apiKey = config.get<string>('dashboardApiKey', '');
+    if (!dashboardUrl) {
+        outputChannel.appendLine(`[${payload.timestamp}] Dashboard not configured (apiKeyWatchdog.dashboardUrl is empty); detection kept local.`);
+        return;
+    }
     const serverUrl = `${dashboardUrl}/api/log`;
+    // Never send secret values: only redacted fingerprints leave the editor.
+    const safePayload: LogPayload = {
+        ...payload,
+        detected_key: payload.detected_key === 'Multiple' ? 'Multiple' : redactSecret(payload.detected_key),
+        findings: payload.findings?.map(f => ({ ...f, matchedText: redactSecret(f.matchedText) })),
+    };
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (apiKey) { headers['X-API-Key'] = apiKey; }
 
     try {
-        await axios.post(serverUrl, payload, { headers, timeout: 3000 });
+        await axios.post(serverUrl, safePayload, { headers, timeout: 3000 });
         outputChannel.appendLine(`[${payload.timestamp}] ✅ Logged to dashboard — ${payload.filename} (${payload.status})`);
     } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         outputChannel.appendLine(`[${payload.timestamp}] ❌ Dashboard unreachable: ${msg}`);
-        outputChannel.appendLine(`   Make sure Flask is running: cd dashboard-server && python app.py`);
+        outputChannel.appendLine('   Check the apiKeyWatchdog.dashboardUrl and apiKeyWatchdog.dashboardApiKey settings.');
         vscode.window.showWarningMessage(
             `API Watchdog: Could not reach dashboard (${msg})`,
             'Open Dashboard Anyway'
@@ -287,9 +299,11 @@ async function logToDashboard(payload: LogPayload): Promise<void> {
 // ==================== VS Code Activation ====================
 export function activate(context: vscode.ExtensionContext) {
     const config = vscode.workspace.getConfiguration('apiKeyWatchdog');
-    const dashboardUrl = config.get<string>('dashboardUrl', 'http://127.0.0.1:5000');
+    const dashboardUrl = config.get<string>('dashboardUrl', '').trim().replace(/\/+$/, '');
     const machineId = vscode.env.machineId;
-    const dashboardWithId = `${dashboardUrl}?machine_id=${machineId}`;
+    const dashboardWithId = dashboardUrl
+        ? `${dashboardUrl}/?machine_id=${encodeURIComponent(machineId)}`
+        : '(not configured: set apiKeyWatchdog.dashboardUrl)';
 
     // --- Output channel (appears in OUTPUT panel, URLs are Ctrl+Click-able) ---
     outputChannel = vscode.window.createOutputChannel('API Key Watchdog');
@@ -310,9 +324,12 @@ export function activate(context: vscode.ExtensionContext) {
 
     // --- Commands ---
     const openDashboardDisposable = vscode.commands.registerCommand('apiKeyWatchdog.openDashboard', () => {
-        const url = vscode.workspace.getConfiguration('apiKeyWatchdog').get<string>('dashboardUrl', 'http://127.0.0.1:5000');
-        const fullUrl = `${url}?machine_id=${vscode.env.machineId}`;
-        vscode.env.openExternal(vscode.Uri.parse(fullUrl));
+        const url = vscode.workspace.getConfiguration('apiKeyWatchdog').get<string>('dashboardUrl', '').trim().replace(/\/+$/, '');
+        if (!url) {
+            vscode.window.showInformationMessage('API Watchdog: set apiKeyWatchdog.dashboardUrl to your own dashboard first.');
+            return;
+        }
+        vscode.env.openExternal(vscode.Uri.parse(`${url}/?machine_id=${encodeURIComponent(vscode.env.machineId)}`));
     });
 
     const saveDisposable = vscode.workspace.onWillSaveTextDocument((event) => {

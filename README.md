@@ -26,42 +26,52 @@ Every time you save a file, the extension scans for exposed secrets. If a threat
 
 **Shannon Entropy Detection** — catches high-randomness strings (threshold: 4.5 bits) that don't match any known pattern, such as custom database passwords and encryption keys.
 
-### 📊 Monitoring Dashboard
-A local Flask web dashboard (requires Python — see Setup) at `http://127.0.0.1:5000` shows:
-- Real-time detection stats and charts
-- Full detection history with file, method, line numbers, and status
-- Blocked vs Bypassed breakdown
+### 📊 Monitoring Dashboard (optional, self-hosted on Cloudflare)
+A small dashboard you deploy to your own Cloudflare account (Workers + D1, free tier) shows:
+- Detection stats and SVG charts (by method, per day, blocked vs allowed)
+- Detection history with file, method, status and time
+- **Only redacted values**: the extension never sends a secret, just a fingerprint such as `AKIA…[20 chars, sha256:1a5d44a2]`
 
-### 🔎 Manual Repository Scanner
-Available at `http://127.0.0.1:5000/scanner`:
-- Scan any **public GitHub repository** by URL
-- **Upload files or a ZIP archive** for offline scanning
-- Severity ratings, filter bar, and CSV export
+### 🔎 Repository Scanner (runs in your browser)
+At `/scanner` on the same dashboard:
+- Scan any **public GitHub repository** by URL, or **upload files / a ZIP**
+- Scanning happens entirely in the browser tab: your code is never sent to the server
+- Severity counts, filters, an entropy slider, values hidden by default, and a JSON report with redacted values only
 
 ---
 
 ## Requirements
 
-- **VS Code** 1.80.0 or later
-- **Python 3.8+** and the Flask dashboard dependencies (for the dashboard and scanner features)
+- **VS Code** 1.110 or later
+- For the optional dashboard: a free Cloudflare account and Node.js 20+
 
 ---
 
 ## Setup
 
 ### 1. Install the extension
-Search for **Cloud API Key Watchdog** in the VS Code Extensions panel and click Install.
+Search for **Cloud API Key Watchdog** in the VS Code Extensions panel and click Install. It works on its own: with no dashboard configured, detections stay on your machine.
 
-### 2. Open the dashboard (no setup needed)
+### 2. (Optional) Deploy your own dashboard
 
-The dashboard is hosted in the cloud — just open:
+```bash
+cd dashboard
+npm install
+npx wrangler d1 create watchdog          # paste the printed database_id into wrangler.jsonc
+npx wrangler d1 migrations apply watchdog --remote
+npx wrangler secret put WATCHDOG_API_KEY # choose a long random key
+npm run deploy                           # prints your https://….workers.dev URL
 ```
-https://cloud-api-key-watchdog-production.up.railway.app
-```
 
-Your dashboard link is personalised with your machine ID automatically — the status bar button and Output panel both show your direct link.
+Then in VS Code settings set `apiKeyWatchdog.dashboardUrl` to that URL and `apiKeyWatchdog.dashboardApiKey` to the same key. The dashboard asks for the key once per browser tab.
 
-> **Self-hosting:** If you prefer to run the dashboard locally, clone the repo, `cd dashboard-server`, run `pip install -r requirements.txt && python app.py`, and set `apiKeyWatchdog.dashboardUrl` to `http://127.0.0.1:5000` in VS Code settings.
+Run it locally instead: `cp .dev.vars.example .dev.vars` (set a key), `npm run db:migrate:local`, `npm run dev`.
+
+### Dashboard security
+- Every data endpoint requires the API key and refuses all requests if no key is configured.
+- Secrets are redacted in the extension **and** again on the server; the database never holds a secret value.
+- Strict Content-Security-Policy (no third-party scripts, fonts or CDNs), HSTS, no framing, no referrer.
+- 158 automated tests: Worker API (auth, redaction, validation, stats), detector parity with the original Python implementation, and the pages.
 
 ---
 
@@ -71,7 +81,8 @@ Your dashboard link is personalised with your machine ID automatically — the s
 |---|---|---|
 | `apiKeyWatchdog.enableEntropyDetection` | `true` | Enable Shannon entropy-based detection |
 | `apiKeyWatchdog.entropyThreshold` | `4.5` | Entropy score above which a string is flagged |
-| `apiKeyWatchdog.dashboardUrl` | `http://127.0.0.1:5000` | URL of your Flask dashboard server |
+| `apiKeyWatchdog.dashboardUrl` | *(empty)* | URL of your own dashboard. Empty = nothing is sent |
+| `apiKeyWatchdog.dashboardApiKey` | *(empty)* | The `WATCHDOG_API_KEY` you set on the dashboard |
 
 ---
 
@@ -114,7 +125,8 @@ Extension intercepts the save (onWillSaveTextDocument)
 
 ## Known Limitations
 
-- The dashboard and scanner require the Flask server to be running locally.
+- The dashboard is optional and self-hosted; there is no shared public dashboard.
+- The test files in `src/test/` contain **fake** example keys (e.g. AWS's documented `AKIAIOSFODNN7EXAMPLE`) on purpose, so scanners will flag them.
 - Only **public** GitHub repositories can be scanned via URL in the scanner.
 - Files larger than ~5 MB may take slightly longer to scan.
 
@@ -122,4 +134,4 @@ Extension intercepts the save (onWillSaveTextDocument)
 
 ## Privacy
 
-All detection data stays on your machine. Nothing is sent to any external server. The dashboard logs to a local `detections.json` file only.
+Without a dashboard URL, nothing leaves your machine. With your own dashboard configured, the extension sends the file path, detection method, status, time, a machine ID and **redacted** fingerprints of what it found, never the secret itself. The repository scanner runs in your browser and sends nothing to the dashboard.

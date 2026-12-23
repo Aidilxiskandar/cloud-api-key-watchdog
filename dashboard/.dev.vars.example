@@ -1,0 +1,3 @@
+# Copy to .dev.vars for `npm run dev` (local only, git-ignored).
+# Production: `npx wrangler secret put WATCHDOG_API_KEY` (never commit the real value).
+WATCHDOG_API_KEY=change-me-local-dev-only

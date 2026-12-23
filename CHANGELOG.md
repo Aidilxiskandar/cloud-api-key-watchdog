@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0] - unreleased
+
+### Security
+- The extension no longer sends secret values to the dashboard: `detected_key` and every finding's `matchedText` are replaced by a redacted fingerprint (`AKIA…[20 chars, sha256:1a5d44a2]`) before anything leaves the editor.
+- Removed the default dashboard URL (the old Railway deployment no longer exists, and a dead default could be claimed by someone else). With no URL set, detections stay local.
+- Dashboard rebuilt on Cloudflare Workers + D1 (`dashboard/`): every data endpoint needs the API key and fails closed when none is configured, only redacted values are stored, and repository / upload scanning runs in the browser so code never reaches the server.
+- Dependency updates: axios 1.20+, serialize-javascript 7.1.6 (enforced for mocha), and for the old Flask server gunicorn 23, Werkzeug 3.1.9, Flask 3.1.3, flask-cors 6.0.5.
+- Old Flask server: error responses no longer include internal exception text; placeholder regex made ReDoS-safe.
+
 ## [1.1.0] - 2026-05-14
 
 ### Changed
