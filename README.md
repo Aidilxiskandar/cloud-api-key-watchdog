@@ -123,6 +123,15 @@ Extension intercepts the save (onWillSaveTextDocument)
                 └─ Show Details → QuickPick with every finding
 ```
 
+### Architecture
+
+![Architecture: the extension redacts each secret before posting it to your own Cloudflare Worker, which checks the API key and stores only fingerprints in D1; the repository scanner runs in the browser](docs/architecture.png)
+
+[Open the diagram as SVG](docs/architecture.svg) (sharp at any zoom).
+
+- **Watch it:** a 76-second [guided video](docs/media/watchdog-story.mp4) follows one leaked key from a saved file to the dashboard.
+- **Why it's built this way:** [ADR 0001](docs/adr/0001-workers-d1-redact-before-send.md) explains the move from a Flask server to Cloudflare Workers + D1 and the redact-before-send design.
+
 ---
 
 ## Known Limitations
