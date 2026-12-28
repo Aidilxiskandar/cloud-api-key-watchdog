@@ -22,3 +22,6 @@ bandit-report.json
 # Misc
 .DS_Store
 *.log
+
+# Archify working files (finished diagram lives in docs/)
+.archify/
